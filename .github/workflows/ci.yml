@@ -1,0 +1,48 @@
+name: Сборка и проверка ЛР4
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Получение исходников
+        uses: actions/checkout@v7
+
+      - name: Настройка сборки
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+
+      - name: Сборка
+        run: cmake --build build --config Release
+
+      - name: Запуск тестов
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
+
+      - name: Сохранение программы для Windows
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v7
+        with:
+          name: lab4-demo-Windows
+          path: build/bin/Release/lab4_demo.exe
+          if-no-files-found: error
+
+      - name: Упаковка программы для Linux
+        if: runner.os == 'Linux'
+        run: tar -czf build/lab4-demo-linux.tar.gz -C build/bin/Release lab4_demo
+
+      - name: Сохранение программы для Linux
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v7
+        with:
+          name: lab4-demo-Linux
+          path: build/lab4-demo-linux.tar.gz
+          if-no-files-found: error
