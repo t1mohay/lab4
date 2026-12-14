@@ -110,7 +110,6 @@ public:
     {
     }
 
-    // Конструктор копирования
     List(const List& other)
         : List()
     {
@@ -122,7 +121,6 @@ public:
         }
     }
 
-    // Конструктор перемещения
     List(List&& other) noexcept
         : List()
     {
@@ -134,7 +132,6 @@ public:
         clear();
     }
 
-    // Копирующее присваивание
     List& operator=(const List& other)
     {
         if (this != &other)
@@ -146,7 +143,6 @@ public:
         return *this;
     }
 
-    // Перемещающее присваивание
     List& operator=(List&& other) noexcept
     {
         if (this != &other)
@@ -251,7 +247,6 @@ public:
         erase(const_iterator(sentinel_.prev));
     }
 
-    // Позиция принадлежит этому списку. Вставка перед end() добавляет элемент в конец.
     iterator insert(const_iterator pos, const T& value)
     {
         return insert_before(const_cast<Link*>(pos.current_), value);
@@ -262,7 +257,6 @@ public:
         return insert_before(const_cast<Link*>(pos.current_), std::move(value));
     }
 
-    // Возвращает позицию после удалённого узла.
     iterator erase(const_iterator pos)
     {
         if (pos == cend())

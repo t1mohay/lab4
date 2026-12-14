@@ -1,16 +1,9 @@
 #pragma once
 
-// based on
-// https://github.com/MiniCodeHub/Cplusplus/blob/main/HashMap.cpp
-// https://github.com/TheAlgorithms/C-Plus-Plus/tree/master/hashing
-// https://github.com/koeppl/separate_chaining/tree/master
-// https://habr.com/ru/articles/897924/
-
 #include "List.hpp"
 
 #include <boost/container_hash/hash.hpp>
 
-// STL
 #include <cmath>
 #include <vector>
 #include <stdexcept>
@@ -258,7 +251,7 @@ public:
 
     void rehash(size_t count)
     {
-        const size_t new_bucket_count = std::max({count, buckets_for(size_ + 1), size_t{1}});
+        const size_t new_bucket_count = std::max({count, buckets_for(size_), size_t{1}});
 
         if (new_bucket_count == buckets_.size() && !buckets_.empty())
             return;
@@ -408,7 +401,8 @@ private:
         const float next_load = static_cast<float>(size_ + 1) / static_cast<float>(buckets_.size());
         if (next_load > max_load_factor_)
         {
-            rehash(next_capacity(buckets_.size()));
+            const size_t required = buckets_for(size_ + 1);
+            rehash(std::max(next_capacity(buckets_.size()), required));
         }
     }
 

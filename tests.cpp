@@ -94,7 +94,7 @@ TEST(HashMapTest, IteratorTraversal) {
 
     Map entries(10);
     entries.insert(2, 20);
-    entries.insert(12, 120);  // Ключи 2 и 12 попадают в один бакет.
+    entries.insert(12, 120);
     entries.insert(7, 70);
     EXPECT_EQ(entries.begin(), entries.cbegin());
 
@@ -206,6 +206,35 @@ TEST(HashMapTest, CopyAndMove) {
     EXPECT_EQ(assigned.size(), 2u);
     EXPECT_EQ(assigned.at(6), 61);
     EXPECT_EQ(assigned.at(10), 100);
+}
+
+TEST(HashMapTest, LoadFactor) {
+    HashMap<int, int> entries(4);
+    EXPECT_FLOAT_EQ(entries.load_factor(), 0.0f);
+
+    entries.insert(1, 10);
+    EXPECT_FLOAT_EQ(entries.load_factor(), 0.25f);
+
+    entries.rehash(8);
+    EXPECT_FLOAT_EQ(entries.load_factor(), 0.125f);
+
+    entries.erase(1);
+    EXPECT_FLOAT_EQ(entries.load_factor(), 0.0f);
+}
+
+TEST(HashMapTest, RehashUsesCurrentSize) {
+    HashMap<int, int> entries(8);
+    entries.max_load_factor(0.25f);
+    ASSERT_TRUE(entries.insert(1, 10).second);
+
+    entries.rehash(1);
+    ASSERT_EQ(entries.bucket_count(), 4u);
+    EXPECT_EQ(entries.at(1), 10);
+
+    ASSERT_TRUE(entries.insert(5, 50).second);
+    EXPECT_LE(entries.load_factor(), entries.max_load_factor());
+    EXPECT_EQ(entries.at(1), 10);
+    EXPECT_EQ(entries.at(5), 50);
 }
 
 TEST(HashMapTest, AutomaticRehashPreservesEntries) {
