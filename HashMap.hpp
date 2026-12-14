@@ -328,6 +328,22 @@ public:
         return it->second;
     }
 
+    const V& at(const K& key) const
+    {
+        if (!buckets_.empty())
+        {
+            const size_t idx = get_bucket_index(key, buckets_.size());
+            for (const auto& item : buckets_[idx])
+            {
+                if (key_equal_(item.first, key))
+                {
+                    return item.second;
+                }
+            }
+        }
+        throw std::out_of_range("HashMap::at: key not found");
+    }
+
     V& operator[](const K& key)
     {
         auto it = find(key);
@@ -337,6 +353,11 @@ public:
         }
         auto [inserted_it, _] = insert(key, V{});
         return inserted_it->second;
+    }
+
+    const V& operator[](const K& key) const
+    {
+        return at(key);
     }
 
     iterator find(const K& key)
